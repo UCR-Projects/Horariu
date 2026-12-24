@@ -51,11 +51,10 @@ More than **5,000 students** at the University of Costa Rica have used it. It wo
 
 ## How it works
 
-```mermaid
-flowchart LR
-    A["<b>Browser</b><br/>Keeps the courses"] -->|Courses| B["<b>AWS Lambda API</b><br/>Finds the schedules"]
-    B -->|Schedules| C["<b>Browser</b><br/>Filters and sorts"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img src="docs/how-it-works-light.svg" alt="The browser keeps the courses, the AWS Lambda API finds the schedules, and the browser filters and sorts them" width="100%">
+</picture>
 
 1. **The browser keeps the data.** Courses live in local storage, so nobody needs an account.
 2. **The API does one job.** It checks each request with Zod and then builds the schedules one course at a time. When two classes overlap, it drops that path and tries the next group.
