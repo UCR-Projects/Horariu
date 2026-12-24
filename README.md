@@ -1,156 +1,160 @@
 <div align="center">
 
-<img src="frontend/public/android-chrome-512x512.png" width="120" alt="HorariU Logo" />
+<img src="frontend/public/android-chrome-512x512.png" width="96" alt="HorariU logo" />
 
 # HorariU
 
-**University schedule generator that finds every conflict-free timetable combination**
+**Every conflict-free class schedule, from the courses you pick**
+
+[**Open the app**](https://horariu.com) · [**Report a bug**](https://github.com/UCR-Projects/Horariu/issues) · [**Request a feature**](https://github.com/UCR-Projects/Horariu/issues) · [**Ask DeepWiki**](https://deepwiki.com/UCR-Projects/Horariu)
 
 [![Deploy API](https://github.com/UCR-Projects/Horariu/actions/workflows/deploy-api.yml/badge.svg)](https://github.com/UCR-Projects/Horariu/actions/workflows/deploy-api.yml)
 [![Deploy Client](https://github.com/UCR-Projects/Horariu/actions/workflows/deploy-client.yml/badge.svg)](https://github.com/UCR-Projects/Horariu/actions/workflows/deploy-client.yml)
-[![API Quality](https://github.com/UCR-Projects/Horariu/actions/workflows/api-quality-check.yml/badge.svg)](https://github.com/UCR-Projects/Horariu/actions/workflows/api-quality-check.yml)
-[![Client Quality](https://github.com/UCR-Projects/Horariu/actions/workflows/client-quality-check.yml/badge.svg)](https://github.com/UCR-Projects/Horariu/actions/workflows/client-quality-check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-EAB308)](LICENSE)
 
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19-087EA4?style=for-the-badge&logo=react)](https://react.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-EAB308?style=for-the-badge)](./LICENSE)
-
-[**Live App**](https://horariu.com) · [**Report Bug**](https://github.com/UCR-Projects/Horariu/issues) · [**Request Feature**](https://github.com/UCR-Projects/Horariu/issues)
-
-<a href="https://deepwiki.com/UCR-Projects/Horariu">
-  <img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki" />
+<a href="https://horariu.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/horariu-dark.png">
+    <img src="docs/horariu-light.png" alt="HorariU showing 16 possible schedules for four courses" width="100%">
+  </picture>
 </a>
 
 </div>
 
-## What is Horariu?
+## What is HorariU?
 
-Horariu is a full-stack web app that generates every possible conflict-free university schedule. Students select their courses and groups, and the app instantly calculates all viable timetable combinations — making course registration planning effortless.
+Planning a semester means checking by hand which groups fit together. HorariU does it for you. Students add their courses and groups, and the app shows every combination where no two classes overlap.
 
-Built for university students in Costa Rica — **UCR, TEC, UNA, UNED, and private universities**.
+More than **5,000 students** at the University of Costa Rica have used it. It works for any university in the country, including TEC, UNA, and UNED.
 
 ## Features
 
-**Schedule Generation**
-- Automatic generation of all conflict-free timetable combinations
-- Course linking — lock groups across related courses so they're always paired together
-- Hide individual courses or groups to exclude them from generation
+**Generate**
 
-**Filtering & Organization**
-- Interactive time filter — block specific day/hour cells to exclude unwanted time slots
-- Smart filters — sort by fewest gaps, consecutive classes, or saved-first
-- Save favorite schedules for quick comparison
-- Schedule pagination with list and carousel views
+- Every conflict-free combination of the selected courses
+- Linked courses, for groups that must be taken together
+- Hide a course or a group without deleting it
 
-**Customization**
-- Five table styles — classic, rounded, floating, minimal, glass
-- Custom color palette per course with HEX input support
-- Light and dark mode
-- English and Spanish support
+**Compare**
 
-**Export & Sharing**
-- Download schedules as images (PNG) or PDF
-- Mobile-friendly responsive design
+- Block days and hours to leave them free
+- Sort by fewest gaps, consecutive classes, early finish, or late start
+- Save favorite schedules and see them first
+- List and carousel views
 
-**Onboarding**
-- Guided 5-step walkthrough for first-time users
-- Sample data loading to explore the app instantly
+**Personalize and share**
 
+- Five table styles and custom colors for each course
+- Light and dark mode, in English and Spanish
+- Download as PNG or PDF
+- Guided tour for new users, on desktop and mobile
 
-## Tech Stack
+## How it works
+
+```mermaid
+flowchart LR
+    A["<b>Browser</b><br/>Keeps the courses"] -->|Courses| B["<b>AWS Lambda API</b><br/>Finds the schedules"]
+    B -->|Schedules| C["<b>Browser</b><br/>Filters and sorts"]
+```
+
+1. **The browser keeps the data.** Courses live in local storage, so nobody needs an account.
+2. **The API does one job.** It checks each request with Zod and then builds the schedules one course at a time. When two classes overlap, it drops that path and tries the next group.
+3. **Linked courses count as one.** Groups that go together are merged before the search and separated again in the result.
+4. **Filters are instant.** Blocking hours and sorting happen in the browser, with no new request.
+
+The API is serverless, so it costs nothing when nobody is using it. The website is hosted on Vercel behind Cloudflare.
+
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| **Frontend** | React 19 · TypeScript · Vite 6 · Zustand · TailwindCSS v4 · Radix UI · Framer Motion · i18next |
-| **Backend** | Node.js · TypeScript · AWS Lambda · Drizzle ORM · PostgreSQL · Zod · JWT |
-| **Infrastructure** | AWS API Gateway · AWS SAM · Cloudflare |
-| **CI/CD** | GitHub Actions (lint + test + build + deploy) |
-| **Testing** | Vitest · Playwright · Jest |
+| **Frontend** | React 19, TypeScript, Vite, Zustand, TanStack Query, Tailwind CSS v4, Radix UI, i18next |
+| **API** | Node.js, TypeScript, AWS Lambda, API Gateway, Zod |
+| **Infrastructure** | AWS SAM, Vercel, Cloudflare |
+| **CI/CD** | GitHub Actions for linting, builds, tests, and deploys |
+| **Testing** | Vitest, Playwright, Jest |
 
-## Getting Started
+> [!NOTE]
+> The repository also contains user accounts and saved courses, built with PostgreSQL, Drizzle ORM, and JWT. The live app does not use them.
 
-**Requirements:** Node.js 18+, npm
+## Getting started
 
-### Frontend
+You need Node.js 20 or later and npm. No secrets or AWS account are required.
 
-```sh
-cd frontend
-npm install
-npm run dev
-```
-
-The app will be available at `http://localhost:5173`.
-
-### Backend
+**1. Start the API** at `http://localhost:3001`
 
 ```sh
 cd backend
 npm install
-npm run dev:local    # No secrets or AWS config needed
+npm run dev:local
 ```
 
-> [!NOTE]
-> `dev:local` runs a local Express server without Infisical or AWS dependencies — ideal for frontend development and testing the schedule generation endpoint.
+**2. Start the app** at `http://localhost:5173`, in another terminal
 
-For full deployment with AWS SAM and Infisical, see the backend [deploy script](./backend/deploy.sh).
+```sh
+cd frontend
+npm install
+echo "VITE_API_ENV=local" > .env.local
+npm run dev
+```
 
+In development, a button in the app loads sample courses.
 
-## Project Structure
+**Run the tests**
+
+```sh
+cd backend && npm test            # API
+cd frontend && npm test           # Components, hooks, and utilities
+cd frontend && npm run test:e2e   # Full flows in the browser
+```
+
+The browser tests need Chromium. Install it once with `npx playwright install chromium`.
+
+To deploy the API with AWS SAM, see the [deploy script](backend/deploy.sh).
+
+## Project structure
 
 ```
 horariu/
-├── frontend/              # React SPA
+├── frontend/
 │   ├── src/
-│   │   ├── components/    # UI components (courses, schedules, onboarding, shared)
-│   │   ├── stores/        # Zustand state management (persisted to localStorage)
-│   │   ├── hooks/         # Custom React hooks
+│   │   ├── components/    # Courses, schedules, onboarding, and shared UI
+│   │   ├── stores/        # Zustand stores, saved in local storage
 │   │   ├── services/      # API client
-│   │   ├── utils/         # Schedule logic, filters, color utilities
-│   │   ├── validation/    # Zod schemas
-│   │   └── locales/       # i18n translations (en, es)
-│   ├── __tests__/         # Vitest unit tests
-│   └── e2e/               # Playwright E2E tests
-├── backend/               # AWS Lambda API
+│   │   ├── utils/         # Filters, metrics, and colors
+│   │   └── locales/       # English and Spanish
+│   ├── __tests__/         # Vitest
+│   └── e2e/               # Playwright
+├── backend/
 │   ├── src/
-│   │   ├── controllers/   # HTTP request handling
-│   │   ├── services/      # Business logic (schedule algorithm)
-│   │   ├── repositories/  # Database access (Drizzle ORM)
+│   │   ├── services/      # Schedule algorithm
 │   │   └── schemas/       # Zod validation
-│   └── __tests__/         # Jest unit tests
-└── .github/workflows/     # CI/CD pipelines
+│   ├── __tests__/         # Jest
+│   └── template.yaml      # AWS SAM
+└── .github/workflows/     # CI/CD
 ```
-
 
 ## Contributing
 
-We welcome contributions! Whether you're fixing bugs, adding features, or improving documentation.
+Contributions are welcome. Create a branch, make your change, and open a pull request with a clear description. Commits follow [Conventional Commits](https://www.conventionalcommits.org/). See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
 
-1. **Fork** the repository
-2. **Create a branch** for your feature or fix:
-   ```sh
-   git checkout -b feature/your-feature-name
-   ```
-3. **Make your changes** and test them — pre-commit hooks will run `build + test + lint` automatically
-4. **Commit** using [Conventional Commits](https://www.conventionalcommits.org/):
-   ```sh
-   git commit -m "feat: add support for weekend schedules"
-   ```
-5. **Open a Pull Request** with a clear description
+## Authors
 
-For detailed guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-
-## Contributors
- 
-<a href="https://github.com/gqbo">
-  <img src="https://github.com/gqbo.png" width="80" height="80" style="border-radius:50%" alt="gqbo" />
-</a>
-<a href="https://github.com/JGeanca">
-  <img src="https://github.com/JGeanca.png" width="80" height="80" style="border-radius:50%" alt="JGeanca" />
-</a>
-
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/gqbo"><img src="docs/author-gqbo.png" width="96" alt="Gabriel González" /></a>
+      <br />
+      <a href="https://github.com/gqbo"><b>Gabriel González</b></a>
+    </td>
+    <td align="center">
+      <a href="https://github.com/JGeanca"><img src="docs/author-jgeanca.png" width="96" alt="Geancarlo Rivera" /></a>
+      <br />
+      <a href="https://github.com/JGeanca"><b>Geancarlo Rivera</b></a>
+    </td>
+  </tr>
+</table>
 
 ## License
 
-This project is licensed under the terms of the [LICENSE](LICENSE) file. Please see the LICENSE file for more details about permissions and limitations.
+HorariU is available under the [MIT License](LICENSE).
